@@ -1,0 +1,70 @@
+###############################################################################
+# Playground Plus — Docker Compose
+#
+# Two profiles:
+#   dev      — mounts the repo directories directly (for development)
+#   instance — mounts from deployment/instance/{INSTANCE_NAME}/ (for deployment)
+#
+# Usage:
+#   Dev mode:
+#     docker compose --profile dev up --build
+#
+#   Instance mode:
+#     ./create-instance.sh mytalker 8888
+#     docker compose --profile instance --env-file instance/mytalker/.env up --build
+#
+#   Multiple instances:
+#     docker compose --profile instance --env-file instance/talker1/.env -p pgplus-talker1 up --build
+#     docker compose --profile instance --env-file instance/talker2/.env -p pgplus-talker2 up --build
+#
+###############################################################################
+
+services:
+
+  # -------------------------------------------------------------------
+  # Dev profile — mount repo directories directly
+  # -------------------------------------------------------------------
+  pgplus-dev:
+    profiles: ["dev"]
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    container_name: pgplus-dev
+    hostname: pgplus-dev
+    ports:
+      - "${PORT:-7777}:${PORT:-7777}"
+    environment:
+      - PORT=${PORT:-7777}
+    volumes:
+      - ${HOST_PROJECT_DIR:-.}/soft:/app/soft
+      - ${HOST_PROJECT_DIR:-.}/files:/app/files
+      - ${HOST_PROJECT_DIR:-.}/logs:/app/logs
+      - ${HOST_PROJECT_DIR:-.}/backup:/app/backup
+      - ${HOST_PROJECT_DIR:-.}/doc:/app/doc
+      - ${HOST_PROJECT_DIR:-.}/help_files:/app/help_files
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+
+  # -------------------------------------------------------------------
+  # Instance profile — mount from instance/{INSTANCE_NAME}/
+  # -------------------------------------------------------------------
+  pgplus:
+    profiles: ["instance"]
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    container_name: pgplus-${INSTANCE_NAME:-default}
+    hostname: pgplus-${INSTANCE_NAME:-default}
+    ports:
+      - "${PORT:-7777}:${PORT:-7777}"
+    environment:
+      - PORT=${PORT:-7777}
+    volumes:
+      - ${HOST_PROJECT_DIR:-.}/deployment/instance/${INSTANCE_NAME:-default}/soft:/app/soft
+      - ${HOST_PROJECT_DIR:-.}/deployment/instance/${INSTANCE_NAME:-default}/files:/app/files
+      - ${HOST_PROJECT_DIR:-.}/deployment/instance/${INSTANCE_NAME:-default}/logs:/app/logs
+      - ${HOST_PROJECT_DIR:-.}/deployment/instance/${INSTANCE_NAME:-default}/backup:/app/backup
+    restart: unless-stopped
+    stdin_open: true
+    tty: true

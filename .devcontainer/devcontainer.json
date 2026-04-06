@@ -1,0 +1,22 @@
+{
+    "name": "Playground Plus Dev",
+    "build": {
+        "dockerfile": "Dockerfile"
+    },
+    "features": {
+        "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
+        "ghcr.io/devcontainers/features/github-cli:1": {}
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-vscode.cpptools",
+                "ms-vscode.makefile-tools"
+            ],
+            "settings": {
+                "C_Cpp.default.compilerPath": "/usr/bin/gcc"
+            }
+        }
+    },
+    "postCreateCommand": "echo 'Dev container ready. Run: cd src && bash ../deployment/build.sh'"
+}
